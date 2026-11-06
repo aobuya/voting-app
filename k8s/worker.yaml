@@ -1,10 +1,11 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: worker-app
+  namespace: practice
   labels:
     app: worker-app
-  namespace: voting
 spec:
   replicas: 1
   selector:
@@ -18,3 +19,4 @@ spec:
       containers:
         - name: worker-app
           image: dockersamples/examplevotingapp_worker
+          imagePullPolicy: IfNotPresent
