@@ -30,5 +30,5 @@ spec:
     app: result
   type: ClusterIP
   ports:
-    port: 80
-    targetPort: 80
+  - port: 80
+    targetPort: 8080
