@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-Secret
+  namespace: practice
+type: Opaque
+stringData:
+  username: postgres
+  password: postgres
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postrgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 1Gi
+---
+
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: practice
+  labels:
+    app: db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      volumes:
+        - name: postgres-storage
+          PersistentVolumeClaim:
+            claimName: postrgres-pvc
+      containers:
+        name: db 
+        image: postgres:15-alpine
+        env:
+          - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-Secret
+                  key: username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: password
+        volumeMounts:
+          name: postgres-volume
+          mountPatch: /var/lib/postgresql/data
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: practice
+  name: db
+spec:
+  type: ClusterIP
+  selector:
+    app: db
+  ports:
+    - port: 5432
+      targetPort: 5432
