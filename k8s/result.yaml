@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,10 +17,11 @@ spec:
         app: result
     spec:
       containers:
-        name: result 
-        image: dockersamples/examplevotingapp_result
+        - name: result
+          image: dockersamples/examplevotingapp_result
+          ports:
+            - containerPort: 80
 ---
-
 apiVersion: v1
 kind: Service
 metadata:
@@ -30,5 +32,5 @@ spec:
     app: result
   type: ClusterIP
   ports:
-  - port: 80
-    targetPort: 8080
+    - port: 80
+      targetPort: 80
